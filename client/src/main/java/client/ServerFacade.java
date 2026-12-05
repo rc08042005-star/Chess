@@ -23,6 +23,10 @@ public class ServerFacade {
     private final Gson gson;
     private final String baseUrl;
 
+    public String getBaseUrl() {
+        return baseUrl;
+    }
+
     public ServerFacade(int port) {
         this("http://localhost:" + port);
     }
