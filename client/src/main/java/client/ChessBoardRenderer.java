@@ -3,8 +3,13 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.ChessPiece;
 import chess.ChessPosition;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ChessBoardRenderer {
 
@@ -14,8 +19,30 @@ public class ChessBoardRenderer {
     private static final String WHITE_PIECE = "\u001B[97m";
     private static final String BLACK_PIECE = "\u001B[30m";
 
+    private static final String SELECTED = "\u001B[43m";
+    private static final String LEGAL_LIGHT = "\u001B[102m";
+    private static final String LEGAL_DARK = "\u001B[42m";
+
     public void drawBoard(ChessBoard board,
                           ChessGame.TeamColor perspective) {
+
+        drawHighlightedBoard(
+                board, perspective, null, Set.of());
+    }
+
+    public synchronized void drawHighlightedBoard(
+            ChessBoard board,
+            ChessGame.TeamColor perspective,
+            ChessPosition selected,
+            Collection<ChessMove> moves) {
+
+        Set<ChessPosition> destinations = new HashSet<>();
+
+        if (moves != null) {
+            for (ChessMove move : moves) {
+                destinations.add(move.getEndPosition());
+            }
+        }
 
         boolean whitePerspective =
                 perspective == ChessGame.TeamColor.WHITE;
@@ -46,22 +73,26 @@ public class ChessBoardRenderer {
 
                 ChessPiece piece = board.getPiece(position);
 
-                boolean lightSquare = (row + col) % 2 != 0;
+                boolean light = (row + col) % 2 != 0;
 
-                String background = lightSquare
-                        ? LIGHT_SQUARE
-                        : DARK_SQUARE;
+                String background = light
+                        ? LIGHT_SQUARE : DARK_SQUARE;
+
+                if (position.equals(selected)) {
+                    background = SELECTED;
+                } else if (destinations.contains(position)) {
+                    background = light
+                            ? LEGAL_LIGHT : LEGAL_DARK;
+                }
 
                 String foreground = piece != null
                         && piece.getTeamColor()
                         == ChessGame.TeamColor.WHITE
-                        ? WHITE_PIECE
-                        : BLACK_PIECE;
+                        ? WHITE_PIECE : BLACK_PIECE;
 
-                System.out.print(
-                        background + foreground
-                                + " " + pieceSymbol(piece) + " "
-                                + RESET);
+                System.out.print(background + foreground
+                        + " " + pieceSymbol(piece) + " "
+                        + RESET);
             }
 
             System.out.println(" " + row);
@@ -71,9 +102,8 @@ public class ChessBoardRenderer {
         System.out.println();
     }
 
-    private void printColumnLabels(int start,
-                                   int end,
-                                   int step) {
+    private void printColumnLabels(
+            int start, int end, int step) {
 
         System.out.print("   ");
 
