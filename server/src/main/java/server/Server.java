@@ -1,4 +1,3 @@
-
 package server;
 
 import dataaccess.AuthDAO;
@@ -18,6 +17,8 @@ import service.ClearService;
 import service.GameService;
 import service.UserService;
 
+import server.websocket.WebSocketHandler;
+
 public class Server {
 
     private final Javalin javalin;
@@ -28,10 +29,8 @@ public class Server {
 
     public Server() {
         try {
-            // Create the database tables if they do not exist.
             SQLDatabase.initialize();
 
-            // Use MySQL instead of in-memory storage.
             userDAO = new SQLUserDAO();
             authDAO = new SQLAuthDAO();
             gameDAO = new SQLGameDAO();
@@ -56,6 +55,13 @@ public class Server {
                 new GameService(gameDAO, authDAO);
 
         registerRoutes(clearService, userService, gameService);
+
+        WebSocketHandler webSocketHandler =
+                new WebSocketHandler(authDAO, gameDAO);
+
+        javalin.ws("/ws", ws -> {
+            ws.onMessage(webSocketHandler::onMessage);
+        });
     }
 
     private void registerRoutes(
