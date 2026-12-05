@@ -1,3 +1,4 @@
+
 package server;
 
 import dataaccess.AuthDAO;
@@ -18,6 +19,8 @@ import service.GameService;
 import service.UserService;
 
 import server.websocket.WebSocketHandler;
+
+import java.time.Duration;
 
 public class Server {
 
@@ -43,6 +46,10 @@ public class Server {
         javalin = Javalin.create(config -> {
             config.staticFiles.add("web");
             config.jsonMapper(new JavalinGson());
+
+            config.jetty.modifyWebSocketServletFactory(factory -> {
+                factory.setIdleTimeout(Duration.ofMinutes(60));
+            });
         });
 
         ClearService clearService =
