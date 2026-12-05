@@ -1,7 +1,7 @@
 
 package client;
+
 import model.ApiModels;
-import chess.ChessBoard;
 import chess.ChessGame;
 
 import java.util.List;
@@ -13,15 +13,14 @@ public class PostloginUI {
     private final ServerFacade serverFacade;
     private final Scanner scanner;
     private final String authToken;
-    private final ChessBoardRenderer boardRenderer;
 
     public PostloginUI(ServerFacade serverFacade,
                        Scanner scanner,
                        String authToken) {
+
         this.serverFacade = serverFacade;
         this.scanner = scanner;
         this.authToken = authToken;
-        this.boardRenderer = new ChessBoardRenderer();
     }
 
     public void run() {
@@ -47,7 +46,8 @@ public class PostloginUI {
 
                     case "logout" -> {
                         serverFacade.logout(authToken);
-                        System.out.println("Logged out successfully.");
+                        System.out.println(
+                                "Logged out successfully.");
                         loggedIn = false;
                     }
 
@@ -59,9 +59,11 @@ public class PostloginUI {
                     default -> System.out.println(
                             "Unknown command. Type 'help' for options.");
                 }
+
             } catch (ServerFacadeException e) {
                 System.out.println(
-                        "Unable to complete request: " + e.getMessage());
+                        "Unable to complete request: "
+                                + e.getMessage());
             }
         }
     }
@@ -87,6 +89,7 @@ public class PostloginUI {
     }
 
     private void listGames() throws ServerFacadeException {
+
         List<ApiModels.GameSummary> games =
                 serverFacade.listGames(authToken);
 
@@ -99,6 +102,7 @@ public class PostloginUI {
     }
 
     private void playGame() throws ServerFacadeException {
+
         List<ApiModels.GameSummary> games =
                 serverFacade.listGames(authToken);
 
@@ -129,13 +133,23 @@ public class PostloginUI {
                 perspective.name(),
                 game.gameID());
 
-        displayInitialBoard(perspective);
-
         System.out.println(
                 "Joined game: " + game.gameName());
+
+        new GameplayUI(
+                serverFacade.getBaseUrl(),
+                scanner,
+                authToken,
+                game.gameID(),
+                perspective,
+                false
+        ).run();
+
+        printHelp();
     }
 
     private void observeGame() throws ServerFacadeException {
+
         List<ApiModels.GameSummary> games =
                 serverFacade.listGames(authToken);
 
@@ -155,10 +169,19 @@ public class PostloginUI {
 
         ApiModels.GameSummary game = games.get(selection);
 
-        displayInitialBoard(ChessGame.TeamColor.WHITE);
-
         System.out.println(
                 "Observing game: " + game.gameName());
+
+        new GameplayUI(
+                serverFacade.getBaseUrl(),
+                scanner,
+                authToken,
+                game.gameID(),
+                ChessGame.TeamColor.WHITE,
+                true
+        ).run();
+
+        printHelp();
     }
 
     private ChessGame.TeamColor selectColor(
@@ -181,7 +204,9 @@ public class PostloginUI {
                 return null;
             }
 
-            if (!input.equals("WHITE") && !input.equals("BLACK")) {
+            if (!input.equals("WHITE")
+                    && !input.equals("BLACK")) {
+
                 System.out.println(
                         "Invalid color. Enter WHITE or BLACK.");
                 continue;
@@ -194,21 +219,12 @@ public class PostloginUI {
             if (currentPlayer != null) {
                 System.out.println(
                         "That color is already taken. "
-                                + "Choose another color or type 'cancel'.");
+                                + "Choose another color or cancel.");
                 continue;
             }
 
             return ChessGame.TeamColor.valueOf(input);
         }
-    }
-
-    private void displayInitialBoard(
-            ChessGame.TeamColor perspective) {
-
-        ChessBoard board = new ChessBoard();
-        board.resetBoard();
-
-        boardRenderer.drawBoard(board, perspective);
     }
 
     private void displayGames(
@@ -217,6 +233,7 @@ public class PostloginUI {
         System.out.println("\nAvailable games:");
 
         for (int i = 0; i < games.size(); i++) {
+
             ApiModels.GameSummary game = games.get(i);
 
             System.out.printf(
@@ -230,6 +247,7 @@ public class PostloginUI {
     }
 
     private int selectGame(int gameCount) {
+
         while (true) {
             System.out.print(
                     "Select game number (or 'cancel'): ");
@@ -249,7 +267,9 @@ public class PostloginUI {
             try {
                 int selection = Integer.parseInt(input);
 
-                if (selection >= 1 && selection <= gameCount) {
+                if (selection >= 1
+                        && selection <= gameCount) {
+
                     return selection - 1;
                 }
 
@@ -259,7 +279,7 @@ public class PostloginUI {
 
             } catch (NumberFormatException e) {
                 System.out.println(
-                        "Invalid input. Enter a number or 'cancel'.");
+                        "Invalid input. Enter a number or cancel.");
             }
         }
     }
